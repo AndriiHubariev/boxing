@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Нічний ринг</title>
+<meta name="claude:search" content="Браузерний 3D-прототип реалістичного боксу: двоє боксерів на рингу під прожектором, удари джеб, прямий, хук і аперкот у голову та корпус, блок, ухили, витривалість, нокдауни і рахунок рефері. Три раунди проти комп'ютерного суперника з рішенням суддів. Схоже на спортивні боксерські симулятори, керування з клавіатури або геймпада.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="flash"></div>
+
+<div id="hud">
+  <div class="side l">
+    <div class="nm">Ти <small>· синій кут</small></div>
+    <div class="bar hp"><i id="pCap"></i><b id="pHp"></b></div>
+    <div class="bar s st"><b id="pSt"></b></div>
+    <div class="bar s bd"><b id="pBd"></b></div>
+  </div>
+  <div class="mid"><div id="rnd">Раунд 1 з 3</div><div id="clk">1:00</div></div>
+  <div class="side r">
+    <div class="nm"><small>червоний кут ·</small> Марко «Молот»</div>
+    <div class="bar hp"><i id="oCap"></i><b id="oHp"></b></div>
+    <div class="bar s st"><b id="oSt"></b></div>
+    <div class="bar s bd"><b id="oBd"></b></div>
+  </div>
+</div>
+<div id="keys"><kbd>J</kbd> джеб <kbd>K</kbd> прямий <kbd>L</kbd><kbd>O</kbd> хуки <kbd>U</kbd><kbd>I</kbd> аперкоти · <kbd>Shift</kbd> по корпусу · <kbd>Пробіл</kbd> блок · <kbd>Q</kbd>/<kbd>E</kbd> ухил · <kbd>WASD</kbd> рух · <kbd>C</kbd> камера</div>
+<div id="keysGp" class="kg">Правий стік: <kbd>↑</kbd> джеб <kbd>↗</kbd> прямий <kbd>←↑</kbd> <kbd>→↑</kbd> хуки <kbd>↓↑</kbd> аперкот · <kbd>LB</kbd> корпус · <kbd>RT</kbd> блок · <kbd>LT</kbd>+лівий стік ухил</div>
+<div id="stick"><div id="sRing"><i id="sDot"></i></div><div id="sName"></div></div>
+<div id="pop"></div>
+<div id="count"><span id="cnum">1</span><small id="ctxt"></small><div id="meter"><b id="mfill"></b></div></div>
+
+<div class="ov" id="start">
+  <div class="card">
+    <h1>Нічний ринг</h1>
+    <p class="sub">Прототип реалістичного боксу. Три раунди по хвилині. Ціль — перевірити, чи цікаво битися: ритм, витривалість, ціна помилки.</p>
+    <div class="vs">
+      <div class="b"><strong>Ти</strong><span>синій кут · 0–0</span></div>
+      <em>VS</em>
+      <div class="rr"><strong>Марко «Молот»</strong><span>червоний кут · 18–2, 14 KO</span></div>
+    </div>
+    <div class="lbl">Складність</div>
+    <div class="seg" id="diff">
+      <button data-d="easy">Легко</button>
+      <button data-d="norm" class="on">Нормально</button>
+      <button data-d="hard">Важко</button>
+    </div>
+    <button class="go" id="goBtn">Почати бій</button>
+    <div class="ctl">
+      <div><kbd>J</kbd> джеб (швидкий, дешевий)</div>
+      <div><kbd>K</kbd> прямий правою</div>
+      <div><kbd>L</kbd> / <kbd>O</kbd> хук лівою / правою</div>
+      <div><kbd>U</kbd> / <kbd>I</kbd> аперкот лівою / правою</div>
+      <div><kbd>Shift</kbd> + удар — по корпусу</div>
+      <div><kbd>Пробіл</kbd> тримати блок</div>
+      <div><kbd>Q</kbd> / <kbd>E</kbd> ухил вліво / вправо</div>
+      <div><kbd>WASD</kbd> рух, <kbd>C</kbd> камера</div>
+    </div>
+    <p class="note">Ухил від прямого удару відкриває контратаку. Удар у момент, коли суперник сам б'є, — контрудар з подвійною силою. Удари по корпусу виснажують витривалість.</p>
+    <h3>Геймпад: удари правим стіком</h3>
+    <div class="gpl">
+      <b>↑</b><span>різко вгору або вгору-вліво — джеб</span>
+      <b>↗</b><span>вгору-вправо — прямий правою</span>
+      <b>←↑</b><span>з лівого боку дугою вгору — хук лівою</span>
+      <b>→↑</b><span>з правого боку дугою вгору — хук правою</span>
+      <b>↓↑</b><span>з низу вгору — аперкот (лівіше — лівою, правіше — правою)</span>
+      <b>LB</b><span>тримати + удар — по корпусу</span>
+      <b>RT</b><span>блок · <b style="display:inline;font-size:15px">LT</b> + лівий стік — ухил і нахил</span>
+    </div>
+    <p class="note">Підключи геймпад і натисни будь-яку кнопку, щоб браузер його побачив. Start — почати бій, Select — камера.</p>
+  </div>
+</div>
+
+<div class="ov" id="brk" hidden>
+  <div class="card">
+    <h2 id="bTitle">Кінець раунду</h2>
+    <table>
+      <thead><tr><th></th><th>Ти</th><th>Марко</th></tr></thead>
+      <tbody id="bBody"></tbody>
+    </table>
+    <button class="go" id="nextBtn">Наступний раунд</button>
+  </div>
+</div>
+
+<div class="ov" id="over" hidden>
+  <div class="card">
+    <h2 id="oTitle">Перемога</h2>
+    <p class="res" id="oRes"></p>
+    <table>
+      <thead><tr><th>За бій</th><th>Ти</th><th>Марко</th></tr></thead>
+      <tbody id="oBody"></tbody>
+    </table>
+    <button class="go" id="againBtn">Реванш</button>
+  </div>
+</div>
+
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
